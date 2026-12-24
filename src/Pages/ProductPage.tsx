@@ -1,5 +1,5 @@
 import { useParams, useRouteLoaderData, NavLink } from "react-router";
-import { useState, useContext, useEffect } from "react";
+import { useState, useContext } from "react";
 import type { Product } from "../types/product";
 import Card from "../components/Card";
 import { context } from "../main";
@@ -20,11 +20,6 @@ export default function ProductPage() {
     ];
     const [selectedColor, setSelectedColor] = useState(colors[0]);
     const [hasSelectedColor, setHasSelectedColor] = useState<boolean>(false);
-    useEffect(() => {
-        if (product && product.images && product.images.length > 0) {
-            setSelectedImage(product.images[0]);
-        }
-    }, [product]);
 
     const { cart, setCart } = useContext(context) || { cart: [], setCart: () => {} };
 
@@ -32,7 +27,7 @@ export default function ProductPage() {
         return <div className="h-screen flex items-center justify-center font-serif text-2xl text-gray-500">Product not found</div>;
     }
 
-    
+    const mainImage = product.images.includes(selectedImage) ? selectedImage : product.images[0];
     const suggestedProducts = data?.filter(p => p.category !== product.category).slice(0, 4) || [];
 
     const addToBag = () => {
@@ -44,7 +39,7 @@ export default function ProductPage() {
     return (
         <>
             {/* First Section: Product Display & Details */}
-            <section className="min-h-[calc(100vh-60px)] px-15 py-10 flex flex-col">
+            <section className="min-h-[calc(100vh-60px)] px-6 lg:px-15 py-10 flex flex-col">
                 {/* Breadcrumbs */}
                 <div className="mb-10 text-[10px] font-bold tracking-widest text-gray-400 uppercase">
                     <NavLink to="/" className="hover:text-black transition-colors">Home</NavLink>
@@ -56,31 +51,31 @@ export default function ProductPage() {
                     <span className="text-black">{product.title}</span>
                 </div>
 
-                <div className="flex flex-row gap-16 w-full flex-1">
+                <div className="flex flex-col lg:flex-row gap-8 lg:gap-16 w-full flex-1">
                     {/* Column 1: Thumbnails */}
-                    <div className="w-[100px] flex flex-col gap-4">
+                    <div className="lg:w-[100px] flex flex-row lg:flex-col gap-4">
                         {product.images.map((img, idx) => (
                             <img 
                                 key={idx}
                                 src={img} 
                                 alt={`${product.title} thumbnail ${idx + 1}`} 
-                                className={`w-full aspect-[3/4] object-cover cursor-pointer transition-all duration-300 ${selectedImage === img ? 'opacity-100 ring-1 ring-black ring-offset-2' : 'opacity-60 hover:opacity-100'}`}
+                                className={`w-16 lg:w-full aspect-[3/4] object-cover cursor-pointer transition-all duration-300 ${mainImage === img ? 'opacity-100 ring-1 ring-black ring-offset-2' : 'opacity-60 hover:opacity-100'}`}
                                 onClick={() => setSelectedImage(img)}
                             />
                         ))}
                     </div>
 
                     {/* Column 2: Main Image */}
-                    <div className="flex-1 bg-[#f6f6f6] flex items-center justify-center p-10 h-[calc(100vh-180px)]">
+                    <div className="order-first lg:order-none lg:flex-1 bg-[#f6f6f6] flex items-center justify-center p-10 h-[50vh] lg:h-[calc(100vh-180px)]">
                         <img 
-                            src={selectedImage} 
+                            src={mainImage} 
                             alt={product.title} 
                             className="h-full w-full object-contain mix-blend-multiply"
                         />
                     </div>
 
                     {/* Column 3: Product Details */}
-                    <div className="w-[380px] flex flex-col pt-5">
+                    <div className="w-full lg:w-[380px] flex flex-col pt-5">
                         <h1 className="text-5xl font-serif leading-tight text-gray-900 mb-4">{product.title}</h1>
                         <p className="text-2xl tracking-wider text-gray-600 mb-8">${product.price}</p>
                         
@@ -90,7 +85,7 @@ export default function ProductPage() {
                                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                 </svg>
                             ))}
-                            <span className="text-[10px] uppercase tracking-widest text-gray-400 ml-3">{Math.floor(Math.random() * 100) + 10} Reviews</span>
+                            <span className="text-[10px] uppercase tracking-widest text-gray-400 ml-3">{product.reviews?.length ?? 0} Reviews</span>
                         </div>
 
                         <p className="text-[13px] leading-relaxed text-gray-500 mb-10">
@@ -160,13 +155,13 @@ export default function ProductPage() {
             </section>
 
             {/* Second Section: Suggested Products */}
-            <section className="min-h-[50vh] bg-[#fcfcfc] px-15 py-20 border-t border-gray-100 flex flex-col">
+            <section className="min-h-[50vh] bg-[#fcfcfc] px-6 lg:px-15 py-20 border-t border-gray-100 flex flex-col">
                 <div className="mb-12 text-center">
                     <h2 className="text-3xl font-serif text-gray-900 mb-2">Complete Your Look</h2>
                     <p className="text-gray-500 text-sm tracking-wider">Curated recommendations to pair with your selection</p>
                 </div>
                 
-                <div className="grid grid-cols-4 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                     {suggestedProducts.map(item => (
                         <Card key={item.id} product={item} display={true} />
                     ))}

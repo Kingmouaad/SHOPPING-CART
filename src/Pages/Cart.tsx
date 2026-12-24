@@ -1,26 +1,19 @@
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState } from "react";
 import { context } from "../main";
 import { NavLink, useNavigate } from "react-router";
 
 export default function Cart() {
     const { cart, setCart } = useContext(context) || { cart: [], setCart: () => {} };
-    const [quantities, setQuantities] = useState<number[]>([]);
     const [shippingMethod, setShippingMethod] = useState<string>("standard");
     const [showSuccess, setShowSuccess] = useState<boolean>(false);
     const navigate = useNavigate();
 
-    useEffect(() => {
-        if (cart.length !== quantities.length) {
-            setQuantities(cart.map(() => 1));
-        }
-    }, [cart]);
-
     const updateQuantity = (index: number, delta: number) => {
-        const newQuantities = [...quantities];
-        const newQ = newQuantities[index] + delta;
-        if (newQ > 0) {
-            newQuantities[index] = newQ;
-            setQuantities(newQuantities);
+        const quantity = (cart[index].quantity || 1) + delta;
+        if (quantity > 0) {
+            const newCart = [...cart];
+            newCart[index] = { ...newCart[index], quantity };
+            setCart(newCart);
         }
     };
 
@@ -28,15 +21,11 @@ export default function Cart() {
         const newCart = [...cart];
         newCart.splice(index, 1);
         setCart(newCart);
-        
-        const newQuantities = [...quantities];
-        newQuantities.splice(index, 1);
-        setQuantities(newQuantities);
     };
 
-    const subtotal = cart.reduce((total: number, item: any, index: number) => {
+    const subtotal = cart.reduce((total: number, item: any) => {
         const price = item.product ? item.product.price : item.price || 0;
-        return total + (price * (quantities[index] || 1));
+        return total + (price * (item.quantity || 1));
     }, 0);
 
     const shippingCost = shippingMethod === "express" ? 25 : 0;
@@ -89,14 +78,14 @@ export default function Cart() {
                 <div className="flex flex-col gap-10">
                     {cart.map((item: any, idx: number) => {
                         const product = item.product || item;
-                        const price2 = product.price*quantities[idx];
+                        const price2 = (product.price * (item.quantity || 1)).toFixed(2);
                         return (
-                            <div key={idx} className="flex gap-8 pb-10 border-b border-gray-100">
-                                <div className="w-36 bg-[#f6f6f6] flex items-center justify-center p-2">
+                            <div key={idx} className="flex gap-4 sm:gap-8 pb-10 border-b border-gray-100">
+                                <div className="w-24 sm:w-36 shrink-0 bg-[#f6f6f6] flex items-center justify-center p-2">
                                     <img src={product.images?.[0] || ''} alt={product.title} className="w-full aspect-[3/4] object-contain mix-blend-multiply" />
                                 </div>
                                 <div className="flex-1 flex flex-col py-2">
-                                    <div className="flex justify-between items-start mb-2">
+                                    <div className="flex justify-between items-start gap-3 mb-2">
                                         <h3 className="font-serif text-xl text-gray-900">{product.title}</h3>
                                         <span className="text-sm font-bold text-gray-900">${price2}</span>
                                     </div>
@@ -108,7 +97,7 @@ export default function Cart() {
                                     <div className="flex justify-between items-center mt-6">
                                         <div className="flex items-center border border-gray-200 w-fit">
                                             <button type="button" onClick={() => updateQuantity(idx, -1)} className="px-4 py-2 text-gray-400 hover:text-black transition-colors cursor-pointer">−</button>
-                                            <span className="px-3 text-[13px] font-medium">{quantities[idx] || 1}</span>
+                                            <span className="px-3 text-[13px] font-medium">{item.quantity || 1}</span>
                                             <button type="button" onClick={() => updateQuantity(idx, 1)} className="px-4 py-2 text-gray-400 hover:text-black transition-colors cursor-pointer">+</button>
                                         </div>
                                         <button 

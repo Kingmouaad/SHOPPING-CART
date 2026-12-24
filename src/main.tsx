@@ -19,6 +19,7 @@ const router = createBrowserRouter([
     element: <MainLayout/>,
     id:"Main",
     loader: fetchLuxuryProductsloader,
+    hydrateFallbackElement: <div className="h-screen flex items-center justify-center font-serif text-2xl text-gray-500">Loading...</div>,
     children:[
       {index:true, element: <Home />},
       {path:"about", element: <About />},
@@ -30,6 +31,7 @@ const router = createBrowserRouter([
         ]
       },
       {path:"cart", element: <Cart />},
+      {path:"*", element: <div className="h-screen flex items-center justify-center font-serif text-2xl text-gray-500">Page not found</div>},
     ]
   },
 ]);

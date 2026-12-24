@@ -114,10 +114,9 @@ export async function fetchLuxuryProductsloader() {
             price: product.price,
             rating: product.rating,
             images: product.images,
-            
+            reviews: product.reviews,
         }
     })
-     console.log("Your custom luxury catalog:", objectproduct);
     return objectproduct;
 
 
