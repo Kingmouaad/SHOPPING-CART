@@ -2,7 +2,7 @@
 
 A demo fashion storefront. Browse a product catalogue, view product details, and manage a shopping bag.
 
-Live: https://luxe-nu-mocha.vercel.app
+Live: https://luxe.benmaltimouaad.com
 
 ## Features
 
